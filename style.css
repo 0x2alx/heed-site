@@ -47,6 +47,8 @@ details > :not(summary) { margin-left: 1.7rem; }
 .hero { text-align: center; padding-block: 1rem 1.5rem; }
 .hero img { width: 140px; height: 140px; }
 .hero p { color: var(--muted); max-width: 32rem; margin-inline: auto; }
+.play-badge { display: inline-block; margin-top: .6rem; }
+.play-badge img { width: 200px; height: auto; }
 .links { display: grid; gap: .8rem; margin-top: 2rem; }
 .links a { display: block; padding: 1rem 1.2rem; background: var(--deep); border: 1px solid var(--line); border-radius: 12px;
   color: var(--ink); text-decoration: none; }
