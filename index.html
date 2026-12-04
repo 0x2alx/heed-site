@@ -14,6 +14,7 @@
   <section class="hero">
     <img src="assets/heed-logo.png" alt="Heed logo">
     <h1>Heed</h1>
+    <video class="promo" src="assets/heed-promo.mp4" poster="assets/heed-promo.jpg" muted loop playsinline controls preload="metadata" aria-label="Heed in action: arm it with one tap, walk away from your phone and it rings until you unlock it, with the status on your Garmin watch">A short silent demo: arming Heed, the alarm when the phone is left behind, and the watch app.</video>
     <p>Your phone rings the moment it's separated from a Bluetooth device you carry, like your watch or a fitness band, so a phone left behind or taken gets noticed before it's out of reach. Android app with an optional Garmin watch app.</p>
     <a class="play-badge" href="https://play.google.com/store/apps/details?id=dev.alx.heed"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="200" height="77"></a>
   </section>
@@ -25,5 +26,7 @@
   </div>
   <footer>Questions or problems: 0x2alx@proton.me<br><small>Google Play and the Google Play logo are trademarks of Google LLC.</small></footer>
 </div>
+<script>/* play the silent demo unless the visitor asked for less motion or less data; the poster and controls stay either way */
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData) document.querySelector(".promo").play().catch(() => {});</script>
 </body>
 </html>
