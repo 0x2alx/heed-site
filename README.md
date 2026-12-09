@@ -20,7 +20,7 @@ Plain HTML, no build step and no third-party requests:
 - `assets/`: logo, favicon, the official Google Play badge, the promo video and its poster.
 
 `style.css`, `site.js` and `fonts/` are identical in snug-site (so the stylesheet carries Snug's few rules too, such
-as `.tiles` and `.gridpic`), and snug-site's `index.html` carries the same head script. Change both repos together.
+as `.gridpic`), and snug-site's `index.html` carries the same head script. Change both repos together.
 With the two repos checked out side by side, these should print nothing:
 
     cmp style.css ../snug-site/style.css

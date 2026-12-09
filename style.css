@@ -1,5 +1,5 @@
 /* Heed and Snug sites, "Store poster" look: the Play listing on the web. One stylesheet, identical in both site repos
-   (so each carries the other app's few rules: .rings for Heed, .tiles/.gridpic/.free for Snug); <body data-app> picks
+   (so each carries the other app's few rules, such as .gridpic/.free for Snug); <body data-app> picks
    the accent. Fonts are self-hosted (fonts/, licences alongside), so pages load nothing from third parties.
    Everything that moves (animations, transitions of position or rotation, hover lifts) sits in the screen-only
    no-preference block at the end: with prefers-reduced-motion, and in print, nothing moves and all content shows. */
@@ -57,27 +57,9 @@ a { color: var(--accent); }
 .textlink { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: var(--ink); font: 1.15rem var(--sub); text-decoration: none; }
 .textlink span { display: inline-block; color: var(--accent); }
 
-.stage { position: relative; isolation: isolate; container-type: inline-size; --frame: 18px; }
+.stage { --frame: 18px; }
 .promo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--frame); border: 1px solid var(--line);
   background: var(--deep); box-shadow: 0 30px 70px -30px rgb(0 0 0 / .8); }
-.backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-/* Heed: signal rings. Three circles centred on the phone in the video (it sits about 65% across), shown only in the
-   band just outside the video: the gap above and below it, and out to the screen edge, so they never run behind
-   text. Still (reduced motion, print) they read as one radio-wave mark; with motion they spread out from the phone.
-   Sizes are in cqw of the stage. --gutter is the room between the video and the screen edge; 100vw counts a classic
-   desktop scrollbar, so above the 72rem shell it takes off 9 px (half a wide scrollbar) to stay on the safe side. */
-.rings { --gutter: max(1.15rem, (100vw - 72rem) / 2 + 1.15rem - 9px); --left: var(--gutter); --by: 1.1rem;
-  inset: calc(var(--by) * -1) calc(var(--gutter) * -1) calc(var(--by) * -1) calc(var(--left) * -1); overflow: hidden; }
-@media (min-width: 60rem) { .rings { --left: 1.5rem; --by: 4.5rem; mask-image: linear-gradient(transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); } }
-.rings span { position: absolute; left: calc(var(--left) + 65cqw); top: 50%; width: calc(var(--r) * 2); aspect-ratio: 1;
-  translate: -50% -50%; border-radius: 50%; border: 1.5px solid color-mix(in oklab, var(--accent) 55%, transparent); }
-.rings span:nth-child(1) { --r: 36cqw; opacity: .6; }
-.rings span:nth-child(2) { --r: 54cqw; opacity: .34; }
-.rings span:nth-child(3) { --r: 72cqw; opacity: .18; }
-/* Snug: tiny tiles in the logo's colours, floating around the video */
-.backdrop.tiles { inset: -16% -5%; }
-.tiles span { position: absolute; width: 22px; height: 22px; border-radius: 7px; opacity: .85; background: var(--c); left: var(--x); top: var(--y); rotate: var(--r, 0deg); }
-@media (max-width: 60rem) { .backdrop.tiles { inset: -7% -3%; } .tiles span:nth-child(n+7) { display: none; } }
 
 /* --- 1-2-3 steps: number beside the text on phone (shorter page), number on top in three columns on desktop --- */
 .steps { display: grid; gap: .7rem; padding: 0; margin: 0 0 2.5rem; list-style: none; counter-reset: s; }
@@ -173,9 +155,6 @@ footer p { margin: .4rem 0 0; }
   .hero .body > :nth-child(2) { --i: 3; }
   .hero .top > .headline { animation-name: slam; }
   .stage { animation: stage 800ms var(--ease-out) 200ms both; }
-  .rings span, .rings span:nth-child(n) { --r: 54cqw; animation: ring 9s linear infinite; }
-  .rings span:nth-child(2) { animation-delay: -3s; } .rings span:nth-child(3) { animation-delay: -6s; }
-  .tiles span { animation: bob 10s ease-in-out infinite alternate; animation-delay: calc(var(--d, 0) * -1s); }
   /* Scroll-in: the head script adds .js, site.js adds .seen as each item comes into view. "backwards" holds the start
      frame only during the stagger delay, so once in, the item's own hover transition takes over. */
   .js .steps li, .js .card { opacity: 0; }
@@ -191,6 +170,4 @@ footer p { margin: .4rem 0 0; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes slam { from { opacity: 0; transform: translateY(22px) scale(.96); } }
 @keyframes stage { from { opacity: 0; transform: translateX(24px); } }
-@keyframes ring { from { scale: .4; opacity: .8; } to { scale: 1.35; opacity: 0; } }
-@keyframes bob { from { translate: 0 -6px; } to { translate: 0 8px; } }
 @keyframes count { from { opacity: 0; transform: translateY(10px) scale(.8); } }
