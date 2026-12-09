@@ -1,66 +1,193 @@
-/* Heed site. Dark on purpose: the app's Nightwalker theme (slate with a pale aqua accent). System fonts only, so the pages load nothing from third parties. */
+/* Heed and Snug sites, "Store poster" look: the Play listing on the web. One stylesheet, identical in both site repos
+   (so each carries the other app's few rules: .rings for Heed, .tiles/.gridpic/.free for Snug); <body data-app> picks
+   the accent. Fonts are self-hosted (fonts/, licences alongside), so pages load nothing from third parties.
+   Everything that moves (animations, transitions of position or rotation, hover lifts) sits in the screen-only
+   no-preference block at the end: with prefers-reduced-motion, and in print, nothing moves and all content shows. */
+@font-face { font-family: "Luckiest Guy"; src: url("fonts/LuckiestGuy-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Lilita One"; src: url("fonts/LilitaOne-Regular.woff2") format("woff2"); font-display: swap; }
+
 :root {
-  --void: #1C2529;
-  --deep: #253136;
-  --line: #3B4B52;
-  --accent: #CDFFFB;
-  --link: #CDFFFB;
-  --ink: #EEF8F7;
-  --muted: #A3B6B8;
+  --void: #1C2529; --deep: #253136; --raise: #2E3D43; --line: #3B4B52;
+  --ink: #EEF8F7; --muted: #A3B6B8;
+  --accent: #CDFFFB; --on-accent: #12302E;            /* Heed: Nightwalker's pale aqua */
+  --poster: "Luckiest Guy", "Lilita One", system-ui, sans-serif;
+  --sub: "Lilita One", system-ui, sans-serif;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --dur-short: 220ms; --dur-long: 560ms;
   color-scheme: dark;
 }
+[data-app="snug"] { --accent: #FFC4B5; --on-accent: #3A1712; }   /* Snug: the soft coral from its logo */
+
 * { box-sizing: border-box; }
-body {
-  margin: 0; background: var(--void); color: var(--ink);
-  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+html, body { overflow-x: hidden; overflow-x: clip; }   /* clip where supported (keeps scrolling intact); hidden on older browsers */
+body { margin: 0; background: var(--void); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
+.shell { max-width: 72rem; margin: 0 auto;
+  padding-left: max(1.15rem, env(safe-area-inset-left, 0px)); padding-right: max(1.15rem, env(safe-area-inset-right, 0px)); }
+
+/* --- top bar, on every page ------------------------------------------------- */
+.bar { display: flex; align-items: center; gap: .5rem; padding-block: .75rem; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; color: var(--ink); text-decoration: none; font: 1.6rem/1 var(--sub); }
+.brand img { width: 40px; height: 40px; border-radius: 10px; }
+.bar nav { margin-left: auto; display: flex; gap: .1rem; }
+.bar nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .65rem; border-radius: 10px; color: var(--muted);
+  text-decoration: none; font-size: .95rem; transition: color var(--dur-short), background-color var(--dur-short); }
+.bar nav a:hover { color: var(--ink); background: var(--deep); }
+.bar nav a[aria-current] { color: var(--accent); }
+@media (max-width: 34rem) { .bar nav a.opt { display: none; } }   /* every page stays one tap away in the footer */
+
+/* --- landing hero: copy beside the video on desktop; on phone the video sits between the headline and the rest --- */
+.hero { display: grid; grid-template-areas: "top" "stage" "body"; gap: 1.25rem; padding-block: .75rem 2.25rem; }
+.hero .top { grid-area: top; } .stage { grid-area: stage; } .hero .body { grid-area: body; }
+@media (min-width: 60rem) {
+  .hero { grid-template-columns: 5fr 7fr; grid-template-areas: "top stage" "body stage"; column-gap: 3rem; padding-block: 3.5rem 5rem; }
+  .hero .top { align-self: end; } .hero .body { align-self: start; } .stage { align-self: center; }
 }
-.wrap {
-  max-width: 44rem; margin: 0 auto; padding-block: 2.5rem 4rem;
-  padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px));
+.headline { font: clamp(2.3rem, 7vw, 4rem)/1.05 var(--poster); margin: 0; letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; }
+.headline em { font-style: normal; color: var(--accent); }
+.sub { font: 1.3rem/1.3 var(--sub); color: var(--muted); margin: .75rem 0 0; max-width: 28ch; }
+.lede { color: var(--muted); margin: 0; max-width: 36rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.4rem; margin-top: 1.1rem; }
+/* The official badge, untouched: no hover effect. The negative margin is the badge's own clear space, so its artwork
+   lines up with the text edge. */
+.play-badge { display: inline-block; margin-left: -10px; border-radius: 10px; }
+.play-badge img { display: block; width: 200px; height: auto; }
+.textlink { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: var(--ink); font: 1.15rem var(--sub); text-decoration: none; }
+.textlink span { display: inline-block; color: var(--accent); }
+
+.stage { position: relative; isolation: isolate; --frame: 18px; }
+.promo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--frame); border: 1px solid var(--line);
+  background: var(--deep); box-shadow: 0 30px 70px -30px rgb(0 0 0 / .8); }
+.backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+/* Heed: the video "rings". Echoes of its frame spread out like the outline drawn around a ringing phone. Still
+   (reduced motion, print), they are three outlines spaced one --step apart and fading outward, which reads as one
+   deliberate mark. --step is sized from the gutter between the video and the screen edge, so the outer ring fits on
+   screen (about 5.4 px apart on a phone, 13 px on a wide desktop). 100vw counts a classic desktop scrollbar, so the
+   gutter above the 72rem shell takes off 9 px (half a wide scrollbar) to stay on the safe side. */
+.rings { --gutter: max(1.15rem, (100vw - 72rem) / 2 + 1.15rem - 9px); --step: min(13px, var(--gutter) / 3.4); }
+.rings span { position: absolute; inset: calc(var(--step) * -1); border-radius: calc(var(--frame) + var(--step));
+  border: 1.5px solid color-mix(in oklab, var(--accent) 45%, transparent); opacity: .6; }
+.rings span:nth-child(2) { inset: calc(var(--step) * -2); border-radius: calc(var(--frame) + var(--step) * 2); opacity: .34; }
+.rings span:nth-child(3) { inset: calc(var(--step) * -3); border-radius: calc(var(--frame) + var(--step) * 3); opacity: .16; }
+/* Snug: tiny tiles in the logo's colours, floating around the video */
+.backdrop.tiles { inset: -16% -5%; }
+.tiles span { position: absolute; width: 22px; height: 22px; border-radius: 7px; opacity: .85; background: var(--c); left: var(--x); top: var(--y); rotate: var(--r, 0deg); }
+@media (max-width: 60rem) { .backdrop.tiles { inset: -7% -3%; } .tiles span:nth-child(n+7) { display: none; } }
+
+/* --- 1-2-3 steps: number beside the text on phone (shorter page), number on top in three columns on desktop --- */
+.steps { display: grid; gap: .7rem; padding: 0; margin: 0 0 2.5rem; list-style: none; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2.4rem 1fr; column-gap: .8rem; align-items: start;
+  background: var(--deep); border: 1px solid var(--line); border-radius: 18px; padding: .9rem 1.1rem; }
+.steps li + li { margin-top: 0; }
+.steps li::before { content: counter(s); grid-row: span 2; font: 2.3rem/1 var(--poster); color: var(--accent); padding-top: .15rem; }
+.steps b { display: block; font: 1.3rem/1.2 var(--sub); font-weight: 400; margin-bottom: .15rem; }
+.steps span { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+@media (min-width: 48rem) {
+  .steps { grid-template-columns: repeat(3, 1fr); gap: 1.4rem; margin-bottom: 3.5rem; }
+  .steps li { display: block; padding: 1.2rem 1.3rem 1.3rem; }
+  .steps li::before { display: block; font-size: 2.6rem; padding: 0; margin-bottom: .5rem; }
 }
-header.top { display: flex; align-items: center; gap: .9rem; margin-bottom: 2.5rem; }
-header.top img { width: 52px; height: 52px; }
-header.top a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 1.35rem; }
-nav { margin-left: auto; display: flex; gap: 1.1rem; font-size: .95rem; }
-nav a { color: var(--link); text-decoration: none; }
-nav a[aria-current] { color: var(--accent); }
-h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .4rem; text-wrap: balance; }
-h2 { font-size: 1.2rem; margin: 2.4rem 0 .5rem; color: var(--accent); text-wrap: balance; }
-p, li { color: var(--ink); }
-.muted { color: var(--muted); }
-a { color: var(--link); }
-a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-ul { padding-left: 1.2rem; }
-li + li { margin-top: .35rem; }
-code { font-size: .9em; background: var(--deep); padding: .1em .35em; border-radius: 4px; }
 
-/* FAQ */
-details { border-top: 1px solid var(--line); padding: .9rem 0; }
-details:last-of-type { border-bottom: 1px solid var(--line); }
-summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; gap: .7rem; }
-summary::-webkit-details-marker { display: none; }
-summary::before { content: "+"; color: var(--accent); font-weight: 700; width: 1ch; flex: none; }
-details[open] summary::before { content: "−"; }
-details > :not(summary) { margin-left: 1.7rem; }
+/* --- link tiles -------------------------------------------------------------- */
+.links-title { font: 1.7rem/1.1 var(--sub); margin: 0 0 .9rem; }
+.links { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+.card { position: relative; display: block; padding: .95rem 3.2rem 1rem 1.1rem; background: var(--deep); border: 1px solid var(--line); border-radius: 18px;
+  color: var(--ink); text-decoration: none;
+  transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short), background-color var(--dur-short); }
+.card b { display: block; font: 1.25rem/1.25 var(--sub); font-weight: 400; margin-bottom: .15rem; }
+.card span { display: block; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+.card i { position: absolute; top: .9rem; right: .9rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center;
+  font-style: normal; background: var(--raise); color: var(--accent);
+  transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short), color var(--dur-short); }
+.card:hover { border-color: color-mix(in oklab, var(--accent) 50%, var(--line)); background: var(--raise); }
+.card:hover i { background: var(--accent); color: var(--on-accent); }
+@media (min-width: 48rem) { .links { gap: .9rem; } .card { padding: 1.15rem 3.2rem 1.2rem 1.25rem; } .card i { top: 1.05rem; right: 1rem; } }
 
-/* home */
-.hero { text-align: center; padding-block: 1rem 1.5rem; }
-.hero img { width: 140px; height: 140px; }
-.hero p { color: var(--muted); max-width: 32rem; margin-inline: auto; }
-.hero .promo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 1rem 0 1.2rem;
-  border-radius: 12px; border: 1px solid var(--line); background: var(--deep); }
-.play-badge { display: inline-block; margin-top: .6rem; }
-.play-badge img { width: 200px; height: auto; }
-.links { display: grid; gap: .8rem; margin-top: 2rem; }
-.links a { display: block; padding: 1rem 1.2rem; background: var(--deep); border: 1px solid var(--line); border-radius: 12px;
-  color: var(--ink); text-decoration: none; }
-.links a span { display: block; color: var(--muted); font-size: .92rem; }
-footer { margin-top: 3.5rem; color: var(--muted); font-size: .88rem; }
+/* --- inner pages: tinted header band, then the content column ----------------- */
+.pagehead { padding-block: 1.6rem 1.4rem; position: relative; isolation: isolate; }
+.pagehead::before { content: ""; position: absolute; inset: 0 -50vw; z-index: -1;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 9%, var(--void)), var(--void)); }
+.pagehead h1 { font: clamp(2.4rem, 7.5vw, 4.4rem)/1.02 var(--poster); margin: 0 0 .5rem; text-transform: uppercase; text-wrap: balance; letter-spacing: .01em; }
+.pagehead p { color: var(--muted); max-width: 40rem; margin: 0; }
+.chips { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: 1.1rem; }
+.chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--deep); color: var(--ink); font: 1rem var(--sub); text-decoration: none;
+  transition: border-color var(--dur-short), background-color var(--dur-short); }
+.chips a:hover { border-color: var(--accent); background: var(--raise); }
 
-/* Theme guide: code samples and reference tables. */
-pre { background: var(--deep); border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem; overflow-x: auto; font-size: .85rem; line-height: 1.5; }
-pre code { background: none; padding: 0; }
-.wrap table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .9rem; margin: 1rem 0; }
-th, td { text-align: left; vertical-align: top; padding: .5rem .7rem; border-top: 1px solid var(--line); }
-th { color: var(--accent); white-space: nowrap; }
+.doc { max-width: 50rem; }
+.doc h2 { font: 1.6rem/1.2 var(--sub); color: var(--accent); margin: 2.2rem 0 .7rem; scroll-margin-top: 1rem; text-wrap: balance; }
+.doc h3 { font: 1.25rem/1.25 var(--sub); margin: 1.8rem 0 .4rem; }
+ul, ol { padding-left: 1.3rem; } li + li { margin-top: .35rem; }
+code { font: .88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--deep); padding: .08em .35em; border-radius: 5px; overflow-wrap: anywhere; }
+pre { background: var(--deep); border: 1px solid var(--line); border-radius: 14px; padding: .9rem 1rem; overflow-x: auto; font-size: .85rem; line-height: 1.5; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.doc table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .9rem; margin: 1rem 0;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--deep); }
+th, td { text-align: left; vertical-align: top; padding: .55rem .75rem; border-top: 1px solid var(--line); }
+thead th { border-top: 0; }
+th { color: var(--accent); white-space: nowrap; font-weight: 600; }
 td:first-child { white-space: nowrap; }
+.free { display: inline-block; font: 700 .78rem/1.5 system-ui, sans-serif; letter-spacing: .02em; padding: .05em .5em; border-radius: 6px;
+  background: var(--accent); color: var(--on-accent); vertical-align: .3em; text-transform: none; }
+.pagehead h1 .free { font-size: .9rem; vertical-align: .9em; }
+
+/* FAQ: accordions on cards */
+details { background: var(--deep); border: 1px solid var(--line); border-radius: 16px; margin-bottom: .6rem;
+  transition: border-color var(--dur-short), background-color var(--dur-short); }
+details:hover { border-color: color-mix(in oklab, var(--accent) 35%, var(--line)); }
+details[open] { background: var(--raise); }
+summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  min-height: 3rem; padding: .8rem 1.1rem; font-weight: 600; border-radius: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center;
+  font: 1.3rem/1 var(--sub); background: var(--void); color: var(--accent); }
+details[open] summary::after { transform: rotate(45deg); }
+details > :not(summary) { margin: 0 1.1rem 1rem; }
+/* Snug's FAQ: small widget diagrams in the grid guide (rows of sections sharing their row by --w) */
+.gridpic { display: grid; gap: 6px; max-width: 300px; padding: 10px; background: var(--void); border: 1px solid var(--line); border-radius: 14px; }
+.gridpic .gr { display: flex; gap: 6px; }
+.gridpic .gc { flex: var(--w, 1); min-width: 0; padding: .4rem .55rem; background: var(--deep); border: 1px solid var(--line); border-radius: 8px;
+  font-size: .78rem; color: var(--muted); line-height: 1.3; }
+.gridpic .gc b { display: block; color: var(--accent); font-size: .82rem; }
+
+/* --- footer, on every page: all the site's pages, so nothing hidden from the phone nav is out of reach --------- */
+footer { margin-top: 3rem; padding-block: .8rem 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 0 .2rem; margin-left: -.6rem; }
+footer nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .6rem; color: var(--muted); border-radius: 10px; }
+footer nav a:hover { color: var(--ink); }
+footer p { margin: .4rem 0 0; }
+@media (min-width: 48rem) { footer { margin-top: 4rem; } }
+
+/* --- motion: on screens, only for visitors who haven't asked for less ------------ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .hero .top > *, .hero .body > *, .pagehead > * { animation: rise var(--dur-long) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms); }
+  .hero .top > :nth-child(2), .pagehead > :nth-child(2) { --i: 1; }
+  .hero .body > :nth-child(1), .pagehead > :nth-child(3) { --i: 2; }
+  .hero .body > :nth-child(2) { --i: 3; }
+  .hero .top > .headline { animation-name: slam; }
+  .stage { animation: stage 800ms var(--ease-out) 200ms both; }
+  .rings span, .rings span:nth-child(2), .rings span:nth-child(3) { inset: 0; border-radius: var(--frame); animation: ring 9s linear infinite; }
+  .rings span:nth-child(2) { animation-delay: -3s; } .rings span:nth-child(3) { animation-delay: -6s; }
+  .tiles span { animation: bob 10s ease-in-out infinite alternate; animation-delay: calc(var(--d, 0) * -1s); }
+  /* Scroll-in: the head script adds .js, site.js adds .seen as each item comes into view. "backwards" holds the start
+     frame only during the stagger delay, so once in, the item's own hover transition takes over. */
+  .js .steps li, .js .card { opacity: 0; }
+  .js .steps li.seen, .js .card.seen { opacity: 1; animation: rise var(--dur-long) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+  .steps li.seen::before { animation: count 700ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 90ms + 150ms); }
+  .card:hover { transform: translateY(-2px); }
+  .card:hover i { transform: rotate(-45deg); }
+  .textlink span { transition: transform var(--dur-short) var(--ease-out); }
+  .textlink:hover span { transform: translateX(4px); }
+  summary::after { transition: transform var(--dur-short) var(--ease-out); }
+  details[open] > :not(summary) { animation: rise var(--dur-short) var(--ease-out); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes slam { from { opacity: 0; transform: translateY(22px) scale(.96); } }
+@keyframes stage { from { opacity: 0; transform: translateX(24px); } }
+@keyframes ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.12, 1.22); opacity: 0; } }
+@keyframes bob { from { translate: 0 -6px; } to { translate: 0 8px; } }
+@keyframes count { from { opacity: 0; transform: translateY(10px) scale(.8); } }

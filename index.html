@@ -7,26 +7,58 @@
 <meta name="description" content="Heed rings your phone the moment it's separated from a Bluetooth device you carry, like your watch.">
 <meta name="google-site-verification" content="QiCzWbmraSEwANNr_r0INlUKkTgZXnaJmjv9GGR-TxI">
 <link rel="icon" href="assets/favicon.png">
+<link rel="preload" href="fonts/LuckiestGuy-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/LilitaOne-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>/* scroll-in motion (see site.js); if site.js hasn't run within 3 s, show everything */
+if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  document.documentElement.classList.add("js");
+  setTimeout(function () { if (!window.siteJs) document.documentElement.classList.remove("js"); }, 3000);
+}</script>
 </head>
-<body>
-<div class="wrap">
-  <section class="hero">
-    <img src="assets/heed-logo.png" alt="Heed logo">
-    <h1>Heed</h1>
-    <video class="promo" src="assets/heed-promo.mp4" poster="assets/heed-promo.jpg" muted loop playsinline controls preload="metadata" aria-label="Heed in action: arm it with one tap, walk away from your phone and it rings until you unlock it, with the status on your Garmin watch">A short silent demo: arming Heed, the alarm when the phone is left behind, and the watch app.</video>
-    <p>Your phone rings the moment it's separated from a Bluetooth device you carry, like your watch or a fitness band, so a phone left behind or taken gets noticed before it's out of reach. Android app with an optional Garmin watch app.</p>
-    <a class="play-badge" href="https://play.google.com/store/apps/details?id=dev.alx.heed"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="200" height="77"></a>
-  </section>
-  <div class="links">
-    <a href="https://apps.garmin.com/apps/e7d2700a-6e20-4fcf-9858-78129c855c3d">Garmin watch app<span>Heed on the Connect IQ store: see Heed's status on your wrist. Pro adds Stop, Arm and Disarm buttons.</span></a>
-    <a href="faq.html">FAQ<span>How Heed works, setup, and what to do when something seems off.</span></a>
-    <a href="themes.html">App themes<span>Six built-in looks, your own themes, and themes made by an AI. The home screen widget matches your theme.</span></a>
-    <a href="privacy.html">Privacy policy<span>Short version: Heed has no servers and collects nothing.</span></a>
-  </div>
-  <footer>Questions or problems: 0x2alx@proton.me<br><small>Google Play and the Google Play logo are trademarks of Google LLC.</small></footer>
+<body data-app="heed">
+<div class="shell">
+  <header class="bar">
+    <a class="brand" href="index.html" aria-current="page"><img src="assets/heed-logo.png" alt="" width="40" height="40">Heed</a>
+    <nav aria-label="Pages"><a href="faq.html">FAQ</a><a class="opt" href="themes.html">Themes</a><a href="privacy.html">Privacy</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="top">
+        <h1 class="headline">Rings when you leave your phone <em>behind</em></h1>
+        <p class="sub">Android app, with an optional Garmin watch app.</p>
+      </div>
+      <div class="stage">
+        <div class="backdrop rings" aria-hidden="true"><span></span><span></span><span></span></div>
+        <video class="promo" src="assets/heed-promo.mp4" poster="assets/heed-promo.jpg" muted loop playsinline controls preload="metadata" aria-label="Heed in action: arm it with one tap, walk away from your phone and it rings until you unlock it, with the status on your Garmin watch">A short silent demo: arming Heed, the alarm when the phone is left behind, and the watch app.</video>
+      </div>
+      <div class="body">
+        <p class="lede">Your phone rings the moment it's separated from a Bluetooth device you carry, like your watch or a fitness band, so a phone left behind or taken gets noticed before it's out of reach.</p>
+        <div class="actions">
+          <a class="play-badge" href="https://play.google.com/store/apps/details?id=dev.alx.heed"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="200" height="77"></a>
+          <a class="textlink" href="faq.html">Read the FAQ <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+    <ol class="steps" aria-label="How it works">
+      <li><b>Link your watch</b><span>Pick the Bluetooth device you always carry. A watch or band you wear all day works best.</span></li>
+      <li><b>Arm it</b><span>One tap. With Pro, a schedule or your car disconnecting can arm it for you.</span></li>
+      <li><b>Walk away</b><span>If they part, a short countdown, then the phone rings until you unlock it.</span></li>
+    </ol>
+    <h2 class="links-title">More about Heed</h2>
+    <div class="links">
+      <a class="card" href="https://apps.garmin.com/apps/e7d2700a-6e20-4fcf-9858-78129c855c3d"><b>Garmin watch app</b><span>Heed on the Connect IQ store: see Heed's status on your wrist. Pro adds Stop, Arm and Disarm buttons.</span><i aria-hidden="true">→</i></a>
+      <a class="card" href="faq.html"><b>FAQ</b><span>How Heed works, setup, and what to do when something seems off.</span><i aria-hidden="true">→</i></a>
+      <a class="card" href="themes.html"><b>App themes</b><span>Six built-in looks, your own themes, and themes made by an AI. The home screen widget matches your theme.</span><i aria-hidden="true">→</i></a>
+      <a class="card" href="privacy.html"><b>Privacy policy</b><span>Short version: Heed has no servers and collects nothing.</span><i aria-hidden="true">→</i></a>
+    </div>
+  </main>
+  <footer>
+    <nav aria-label="All pages"><a href="index.html">Heed</a><a href="faq.html">FAQ</a><a href="themes.html">App themes</a><a href="privacy.html">Privacy policy</a></nav>
+    <p>Questions or problems: 0x2alx@proton.me</p>
+    <p><small>Google Play and the Google Play logo are trademarks of Google LLC.</small></p>
+  </footer>
 </div>
-<script>/* play the silent demo unless the visitor asked for less motion or less data; the poster and controls stay either way */
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData) document.querySelector(".promo").play().catch(() => {});</script>
+<script src="site.js" defer></script>
 </body>
 </html>
