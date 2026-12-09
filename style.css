@@ -36,7 +36,7 @@ a { color: var(--accent); }
 .bar nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .65rem; border-radius: 10px; color: var(--muted);
   text-decoration: none; font-size: .95rem; transition: color var(--dur-short), background-color var(--dur-short); }
 .bar nav a:hover { color: var(--ink); background: var(--deep); }
-.bar nav a[aria-current] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }   /* colour alone is too faint on Heed's pale accent */
+.bar nav a[aria-current] { color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }   /* a full outline: colour alone is too faint on Heed's pale accent */
 @media (max-width: 34rem) { .bar nav a.opt { display: none; } }   /* every page stays one tap away in the footer */
 
 /* --- landing hero: copy beside the video on desktop; on phone the video sits between the headline and the rest --- */
