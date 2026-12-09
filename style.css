@@ -35,7 +35,7 @@ a { color: var(--accent); }
 .bar nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .65rem; border-radius: 10px; color: var(--muted);
   text-decoration: none; font-size: .95rem; transition: color var(--dur-short), background-color var(--dur-short); }
 .bar nav a:hover { color: var(--ink); background: var(--deep); }
-.bar nav a[aria-current] { color: var(--accent); }
+.bar nav a[aria-current] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }   /* colour alone is too faint on Heed's pale accent */
 @media (max-width: 34rem) { .bar nav a.opt { display: none; } }   /* every page stays one tap away in the footer */
 
 /* --- landing hero: copy beside the video on desktop; on phone the video sits between the headline and the rest --- */
@@ -57,20 +57,23 @@ a { color: var(--accent); }
 .textlink { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: var(--ink); font: 1.15rem var(--sub); text-decoration: none; }
 .textlink span { display: inline-block; color: var(--accent); }
 
-.stage { position: relative; isolation: isolate; --frame: 18px; }
+.stage { position: relative; isolation: isolate; container-type: inline-size; --frame: 18px; }
 .promo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--frame); border: 1px solid var(--line);
   background: var(--deep); box-shadow: 0 30px 70px -30px rgb(0 0 0 / .8); }
 .backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-/* Heed: the video "rings". Echoes of its frame spread out like the outline drawn around a ringing phone. Still
-   (reduced motion, print), they are three outlines spaced one --step apart and fading outward, which reads as one
-   deliberate mark. --step is sized from the gutter between the video and the screen edge, so the outer ring fits on
-   screen (about 5.4 px apart on a phone, 13 px on a wide desktop). 100vw counts a classic desktop scrollbar, so the
-   gutter above the 72rem shell takes off 9 px (half a wide scrollbar) to stay on the safe side. */
-.rings { --gutter: max(1.15rem, (100vw - 72rem) / 2 + 1.15rem - 9px); --step: min(13px, var(--gutter) / 3.4); }
-.rings span { position: absolute; inset: calc(var(--step) * -1); border-radius: calc(var(--frame) + var(--step));
-  border: 1.5px solid color-mix(in oklab, var(--accent) 45%, transparent); opacity: .6; }
-.rings span:nth-child(2) { inset: calc(var(--step) * -2); border-radius: calc(var(--frame) + var(--step) * 2); opacity: .34; }
-.rings span:nth-child(3) { inset: calc(var(--step) * -3); border-radius: calc(var(--frame) + var(--step) * 3); opacity: .16; }
+/* Heed: signal rings. Three circles centred on the phone in the video (it sits about 65% across), shown only in the
+   band just outside the video: the gap above and below it, and out to the screen edge, so they never run behind
+   text. Still (reduced motion, print) they read as one radio-wave mark; with motion they spread out from the phone.
+   Sizes are in cqw of the stage. --gutter is the room between the video and the screen edge; 100vw counts a classic
+   desktop scrollbar, so above the 72rem shell it takes off 9 px (half a wide scrollbar) to stay on the safe side. */
+.rings { --gutter: max(1.15rem, (100vw - 72rem) / 2 + 1.15rem - 9px); --left: var(--gutter); --by: 1.1rem;
+  inset: calc(var(--by) * -1) calc(var(--gutter) * -1) calc(var(--by) * -1) calc(var(--left) * -1); overflow: hidden; }
+@media (min-width: 60rem) { .rings { --left: 1.5rem; --by: 4.5rem; mask-image: linear-gradient(transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); } }
+.rings span { position: absolute; left: calc(var(--left) + 65cqw); top: 50%; width: calc(var(--r) * 2); aspect-ratio: 1;
+  translate: -50% -50%; border-radius: 50%; border: 1.5px solid color-mix(in oklab, var(--accent) 55%, transparent); }
+.rings span:nth-child(1) { --r: 36cqw; opacity: .6; }
+.rings span:nth-child(2) { --r: 54cqw; opacity: .34; }
+.rings span:nth-child(3) { --r: 72cqw; opacity: .18; }
 /* Snug: tiny tiles in the logo's colours, floating around the video */
 .backdrop.tiles { inset: -16% -5%; }
 .tiles span { position: absolute; width: 22px; height: 22px; border-radius: 7px; opacity: .85; background: var(--c); left: var(--x); top: var(--y); rotate: var(--r, 0deg); }
@@ -170,7 +173,7 @@ footer p { margin: .4rem 0 0; }
   .hero .body > :nth-child(2) { --i: 3; }
   .hero .top > .headline { animation-name: slam; }
   .stage { animation: stage 800ms var(--ease-out) 200ms both; }
-  .rings span, .rings span:nth-child(2), .rings span:nth-child(3) { inset: 0; border-radius: var(--frame); animation: ring 9s linear infinite; }
+  .rings span, .rings span:nth-child(n) { --r: 54cqw; animation: ring 9s linear infinite; }
   .rings span:nth-child(2) { animation-delay: -3s; } .rings span:nth-child(3) { animation-delay: -6s; }
   .tiles span { animation: bob 10s ease-in-out infinite alternate; animation-delay: calc(var(--d, 0) * -1s); }
   /* Scroll-in: the head script adds .js, site.js adds .seen as each item comes into view. "backwards" holds the start
@@ -188,6 +191,6 @@ footer p { margin: .4rem 0 0; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes slam { from { opacity: 0; transform: translateY(22px) scale(.96); } }
 @keyframes stage { from { opacity: 0; transform: translateX(24px); } }
-@keyframes ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.12, 1.22); opacity: 0; } }
+@keyframes ring { from { scale: .4; opacity: .8; } to { scale: 1.35; opacity: 0; } }
 @keyframes bob { from { translate: 0 -6px; } to { translate: 0 8px; } }
 @keyframes count { from { opacity: 0; transform: translateY(10px) scale(.8); } }
