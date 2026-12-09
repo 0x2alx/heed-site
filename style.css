@@ -24,8 +24,9 @@ body { margin: 0; background: var(--void); color: var(--ink); font: 17px/1.6 sys
   -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
-.shell { max-width: 72rem; margin: 0 auto;
+.shell { max-width: 90rem; margin: 0 auto;
   padding-left: max(1.15rem, env(safe-area-inset-left, 0px)); padding-right: max(1.15rem, env(safe-area-inset-right, 0px)); }
+@media (min-width: 60rem) { .shell { width: 80%; } }   /* a tenth of the screen free on each side, up to the 90rem cap */
 
 /* --- top bar, on every page ------------------------------------------------- */
 .bar { display: flex; align-items: center; gap: .5rem; padding-block: .75rem; }
@@ -95,14 +96,13 @@ a { color: var(--accent); }
 .pagehead::before { content: ""; position: absolute; inset: 0 -50vw; z-index: -1;
   background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 9%, var(--void)), var(--void)); }
 .pagehead h1 { font: clamp(2.4rem, 7.5vw, 4.4rem)/1.02 var(--poster); margin: 0 0 .5rem; text-transform: uppercase; text-wrap: balance; letter-spacing: .01em; }
-.pagehead p { color: var(--muted); max-width: 40rem; margin: 0; }
+.pagehead p { color: var(--muted); max-width: 60rem; margin: 0; }
 .chips { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: 1.1rem; }
 .chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border-radius: 999px; border: 1px solid var(--line);
   background: var(--deep); color: var(--ink); font: 1rem var(--sub); text-decoration: none;
   transition: border-color var(--dur-short), background-color var(--dur-short); }
 .chips a:hover { border-color: var(--accent); background: var(--raise); }
 
-.doc { max-width: 50rem; }
 .doc h2 { font: 1.6rem/1.2 var(--sub); color: var(--accent); margin: 2.2rem 0 .7rem; scroll-margin-top: 1rem; text-wrap: balance; }
 .doc h3 { font: 1.25rem/1.25 var(--sub); margin: 1.8rem 0 .4rem; }
 ul, ol { padding-left: 1.3rem; } li + li { margin-top: .35rem; }
